@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#252e1e"><meta name="description" content="An original Namela word arcade. Build words, clear the tower and expand your vocabulary.">
+<title>Word Ascent | Namela</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="lexicon.js"></script><script defer src="engine.js"></script><script defer src="game.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="https://namela.org/" aria-label="Namela Development Institute" target="_blank" rel="noopener"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><b>namela.</b><small>Development Institute</small></span></a>
+  <div class="header-title">WORD ASCENT <span>·</span> ARCADE</div>
+  <nav aria-label="Game settings"><button class="icon-btn" id="sound" aria-label="Toggle sound" aria-pressed="true">♪</button><button class="icon-btn" id="help" aria-label="How to play">?</button><button class="icon-btn" id="pause" aria-label="Pause" disabled>Ⅱ</button></nav>
+</header>
+<main class="arcade">
+  <section class="left-panel">
+    <div class="intro"><div class="kicker">NAMELA WORD ARCADE</div><h1>Word<br>Ascent<span>.</span></h1><p>Build words.<br>Climb higher.</p></div>
+    <div class="stats">
+      <div class="stat score-stat"><span>SCORE</span><strong id="score">00000</strong></div>
+      <div class="stat"><span>BEST</span><strong id="best">00000</strong></div>
+      <div class="stat"><span>LEVEL</span><strong id="level">01</strong></div>
+      <div class="stat streak-stat"><span>COMBO</span><strong id="combo">×1</strong></div>
+    </div>
+    <div class="charge-box"><div class="spread"><span class="caps">ASCENT CHARGE</span><b id="chargeVal">0%</b></div><div class="meter"><i id="chargeBar"></i></div><button class="surge-btn" id="surge" disabled>Clear bottom row <span>↟</span></button><p>Long words and clue solves build charge.</p></div>
+    <div class="keyboard-note"><span class="caps">KEYBOARD</span><div><kbd>A–Z</kbd><span>Choose letters</span></div><div><kbd>Enter</kbd><span>Submit word</span></div><div><kbd>⌫</kbd><span>Undo</span></div><div><kbd>Esc</kbd><span>Clear selection</span></div></div>
+  </section>
+  <section class="play-panel" aria-label="Word Ascent game">
+    <div class="board-top"><div class="mode-label"><span class="status-dot" id="dot"></span><span id="status">STANDBY</span><span class="separator">/</span><span id="mode">ASCENT</span></div><div class="timer" id="timer">--:--</div></div>
+    <div class="pressure-panel"><span id="pressureLabel">NEXT RISE</span><div class="pressure-track"><i id="pressureBar"></i></div><span id="pressureTime">—</span></div>
+    <div class="chamber">
+      <div id="board" class="board" role="group" aria-label="Letter tower"></div>
+      <div id="overlay" class="overlay">
+        <div class="overlay-inner">
+          <div id="overlayTag" class="overlay-tag">THE WORD TOWER AWAITS</div>
+          <h2 id="overlayTitle">Word<br>Ascent<span>.</span></h2>
+          <p id="overlayText">Find real words in the rising tower. Solve clues, clear tiles and climb past your best.</p>
+          <div class="mode-picker" id="modePicker">
+            <button class="mode-choice active" data-mode="ascent"><b>Ascent</b><small>Survive the rising tower</small></button>
+            <button class="mode-choice" data-mode="sprint"><b>2-min sprint</b><small>Score against the clock</small></button>
+            <button class="mode-choice" data-mode="study"><b>Study</b><small>No timer. Just learn.</small></button>
+          </div>
+          <button class="main-btn" id="start">Start game</button>
+          <button class="text-btn" id="overlaySecondary">How to play</button>
+        </div>
+      </div>
+      <div id="floating" class="floating" aria-hidden="true"></div>
+    </div>
+    <div class="tray">
+      <div class="tray-heading"><span class="caps">YOUR WORD</span><span id="length">0 letters</span></div>
+      <div class="word-display" id="wordDisplay" aria-label="Selected letters" aria-live="polite"><span class="placeholder">Tap letters to build a word</span></div>
+      <div class="tray-actions"><button class="outline-btn" id="undo" disabled aria-label="Undo last letter">⌫ Undo</button><button class="outline-btn" id="clear" disabled>Clear</button><button class="submit-btn" id="submit" disabled>Submit word</button></div>
+      <div class="feedback" id="feedback" role="status">Find any word with at least 3 letters.</div>
+    </div>
+  </section>
+  <aside class="right-panel">
+    <section class="clue-card">
+      <div class="card-label"><span class="caps">WORD TO DISCOVER</span><span class="bonus" id="bonus">+250</span></div>
+      <div class="clue-icon" aria-hidden="true"><span>?</span></div>
+      <h2 id="clueHeading">Solve the clue</h2>
+      <p id="clueDefinition">A vocabulary challenge appears when you start. Form the word using the tiles.</p>
+      <div id="clueSlots" class="clue-slots"><i>?</i><i>?</i><i>?</i><i>?</i><i>?</i></div>
+      <button id="hint" class="hint-btn" disabled>Reveal a letter</button>
+      <p class="clue-foot" id="clueFoot">Clue words give extra points and unlock a definition.</p>
+    </section>
+    <section class="discovery">
+      <div class="spread"><h2>Word vault</h2><span id="vaultCount" class="count">0</span></div>
+      <p>Words you have discovered, saved on this device.</p>
+      <div id="latest" class="latest"><span class="empty-label">Your next discovery awaits.</span></div>
+      <button class="vault-btn" id="openVault">Explore your vault <span>＋</span></button>
+    </section>
+    <section class="recent">
+      <div class="spread"><h2>Round words</h2><span class="count" id="roundCount">0</span></div>
+      <div id="roundWords" class="round-words"><span class="empty-label">No words yet</span></div>
+    </section>
+  </aside>
+</main>
+<footer><span>WORD ASCENT · A NAMELA LEARNING GAME</span><span>PLAY · DISCOVER · GROW</span></footer>
+<dialog id="helpDialog"><div class="modal-top"><h2>How to play</h2><button class="icon-btn close-modal" aria-label="Close instructions">×</button></div><p>Make real English words from the letter tower and learn new ones as you play.</p><ol><li><b>Choose letters in any order.</b> Tap a tile, or type its letter. Build a word with at least three letters.</li><li><b>Submit.</b> Valid words clear their tiles and the remaining letters fall. A word scores only once per round.</li><li><b>Beat the rise.</b> In Ascent and Sprint, new rows arrive from below. A full column at the next rise ends your round.</li><li><b>Discover vocabulary.</b> Read the clue and find its word. Longer words, fast combos and clue solutions earn more points.</li><li><b>Use your charge.</b> When the meter is full, clear the bottom row to buy time.</li></ol><p><b>Study mode</b> has no time pressure. Reveal letters if you get stuck. Your vocabulary discoveries remain in your word vault.</p><button class="main-btn close-modal">Ready to play</button></dialog>
+<dialog id="vaultDialog"><div class="modal-top"><div><div class="caps">YOUR LEARNING JOURNEY</div><h2>Word vault</h2></div><button class="icon-btn close-modal" aria-label="Close word vault">×</button></div><div class="vault-summary"><span id="vaultProgressText">0 words discovered</span><div class="meter"><i id="vaultProgress"></i></div></div><div class="vault-tools"><input type="search" id="vaultSearch" placeholder="Search discovered words" aria-label="Search discovered words"><button class="outline-btn" id="practice">Practise a word</button></div><div id="practiceCard" class="practice-card" hidden></div><div id="vaultList" class="vault-list"></div><p class="license">Offline English lexicon: SCOWL / Hunspell. <a href="LEXICON-LICENSE.txt" target="_blank">Word list licence</a>. <a href="FONT-LICENSE.txt" target="_blank">Typeface licence</a>.</p></dialog>
+<div id="sr" class="sr-only" aria-live="polite"></div>
+</body></html>
