@@ -12,7 +12,7 @@ function createEngine(vocab,lexicon,random=Math.random){
  const entries=Object.keys(vocab), rand=(a)=>a[Math.floor(random()*a.length)], tile=l=>({id:++s.serial,l});
  function available(){return count(s.board.flat().filter(Boolean).map(t=>t.l))}
  function total(){return s.board.flat().filter(Boolean).length}
- function interval(){return s.mode==='sprint'?Math.max(6500,12500-450*(s.level-1)):Math.max(6500,17000-800*(s.level-1))}
+ function interval(){if(s.mode==='adventure'&&s.riseInterval)return s.riseInterval;return s.mode==='sprint'?Math.max(6500,12500-450*(s.level-1)):Math.max(6500,17000-800*(s.level-1))}
  function accessible(w){return possible(w,available())}
  function candidate(max=12,needed=false){let a=entries.filter(w=>w.length<=max&&!s.used.has(w)&&(!needed||accessible(w)));let tier=Math.min(3,1+Math.floor(s.words.length/3));let b=a.filter(w=>vocab[w].tier===tier);if(!b.length)b=a.filter(w=>vocab[w].tier<=tier);return rand(b.length?b:a)||null}
  function gravity(){for(let c=0;c<C;c++){let col=[];for(let r=R-1;r>=0;r--)if(s.board[r][c])col.push(s.board[r][c]);for(let r=R-1;r>=0;r--)s.board[r][c]=col[R-1-r]||null}}
@@ -28,7 +28,7 @@ function createEngine(vocab,lexicon,random=Math.random){
    let have=available(),need=[];for(let l of s.target){if(have[l]>0)have[l]--;else need.push(l)}
    for(let l of need){
      if(total()<32&&put(l))continue;
-     let spare=s.board.flat().find(t=>t&&have[t.l]>0);
+     let spare=s.board.flat().find(t=>t&&!s.selected.includes(t.id)&&have[t.l]>0);
      if(spare){have[spare.l]--;spare.l=l}
    }
  }
@@ -38,7 +38,7 @@ function createEngine(vocab,lexicon,random=Math.random){
   s.target=w;s.hints=0
  }
  function refill(){let min=['study','adventure'].includes(s.mode)?21:13;if(total()<min){let w=candidate(6,false)||'GROW';let n=Math.max(min-total(),w.length);seed(w,n)}chooseTarget()}
- function start(mode,options={}){s={mode,quest:mode==='adventure'?(options.targets||entries).filter(w=>vocab[w]&&lexicon.has(w)&&w.length>=3&&w.length<=12):[],board:Array.from({length:R},()=>Array(C).fill(null)),serial:0,score:0,level:1,combo:1,charge:0,selected:[],used:new Set(),words:[],target:null,hints:0,elapsed:0,rise:0,previous:-Infinity,phase:'playing',reason:null};let w=mode==='adventure'?(rand(s.quest)||'GROW'):(candidate(5)||'GROW');seed(w,24);s.target=w;return s}
+ function start(mode,options={}){s={mode,riseInterval:mode==='adventure'?Math.max(0,Number(options.rise)||0):0,hintLimit:mode==='adventure'?Math.max(1,Number(options.hints)||12):12,quest:mode==='adventure'?(options.targets||entries).filter(w=>vocab[w]&&lexicon.has(w)&&w.length>=3&&w.length<=12):[],board:Array.from({length:R},()=>Array(C).fill(null)),serial:0,score:0,level:1,combo:1,charge:0,selected:[],used:new Set(),words:[],target:null,hints:0,elapsed:0,rise:0,previous:-Infinity,phase:'playing',reason:null};let w=mode==='adventure'?(rand(s.quest)||'GROW'):(candidate(5)||'GROW');seed(w,24);s.target=w;return s}
  function getTile(id){return s.board.flat().find(t=>t&&t.id===id)}
  function selectedWord(){return s.selected.map(id=>getTile(id)?.l||'').join('')}
  function select(id){if(s.phase!=='playing'||!getTile(id))return false;let i=s.selected.indexOf(id);if(i>=0){s.selected=s.selected.slice(0,i);return true}if(s.selected.length>=12)return false;s.selected.push(id);return true}
@@ -51,9 +51,9 @@ function createEngine(vocab,lexicon,random=Math.random){
   s.score+=points;s.used.add(w);s.words.unshift({w,points,featured,known:isKnown});s.level=1+Math.floor(s.words.length/4);s.charge=Math.min(100,s.charge+w.length*5+(featured?20:0));let ids=new Set(s.selected);s.board=s.board.map(row=>row.map(t=>t&&ids.has(t.id)?null:t));s.selected=[];gravity();if(featured)s.target=null;refill();return{ok:true,w,points,featured,known:isKnown,combo:s.combo};
  }
  function addRow(){if(s.board[0].some(Boolean)){s.phase='over';s.reason='The tower reached the top.';return false}let w=candidate(6,false)||'GROW';let letters=[...w];while(letters.length<C)letters.push(rand(POOL));s.board.shift();s.board.push(shuf(letters,random).map(tile));gravity();chooseTarget();return true}
- function tick(ms){if(s.phase!=='playing')return false;s.elapsed+=ms;if(s.mode==='sprint'&&s.elapsed>=120000){s.elapsed=120000;s.phase='over';s.reason='Time is up!';return true}if(['study','adventure'].includes(s.mode))return false;s.rise+=ms;if(s.rise>=interval()){s.rise-=interval();addRow();return true}return false}
+ function tick(ms){if(s.phase!=='playing')return false;s.elapsed+=ms;if(s.mode==='sprint'&&s.elapsed>=120000){s.elapsed=120000;s.phase='over';s.reason='Time is up!';return true}if(s.mode==='study'||(s.mode==='adventure'&&!s.riseInterval))return false;s.rise+=ms;if(s.rise>=interval()){s.rise-=interval();addRow();return true}return false}
  function surge(){if(s.charge<100||s.phase!=='playing')return false;s.charge=0;s.board[R-1]=Array(C).fill(null);s.selected=[];gravity();refill();return true}
- function hint(){if(s.phase!=='playing'||!s.target)return false;if(s.hints>=s.target.length)return false;s.hints++;return true}
+ function hint(){if(s.phase!=='playing'||!s.target)return false;if(s.hints>=Math.min(s.target.length,s.hintLimit))return false;s.hints++;return true}
  function pause(){if(s.phase==='playing'){s.phase='paused';return true}return false}
  function resume(){if(s.phase==='paused'){s.phase='playing';return true}return false}
  return {start,get state(){return s},interval,available,total,selectedWord,select,type,clear,undo,submit,tick,surge,hint,pause,resume,accessible};
